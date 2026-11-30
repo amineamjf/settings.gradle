@@ -253,7 +253,7 @@ class GradioEngine(
             val kind = when {
                 "quota" in lower || "runs limit" in lower -> ErrorKind.QUOTA
                 "token" in lower && ("invalid" in lower || "expired" in lower) -> ErrorKind.AUTH
-                "nsfw" in lower || "safety" in lower -> ErrorKind.CENSORED
+                "nsfw" in lower || "safety" in lower || "content filter" in lower -> ErrorKind.CENSORED
                 else -> ErrorKind.UNAVAILABLE
             }
             return EngineException(kind, text.take(300))

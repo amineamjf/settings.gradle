@@ -88,7 +88,7 @@ class LiveEngineTest {
                 attempt(
                     "flux-edit-reference", flux,
                     ImageRequest(
-                        "Place the yellow duck from the second picture on the table next to the mug of the first picture",
+                        "Add the yellow toy from image 2 onto the wooden table in image 1, next to the cup",
                         listOf(input, InputImage(second, 512, 512)), AspectRatio.SQUARE, 12,
                     ),
                 )

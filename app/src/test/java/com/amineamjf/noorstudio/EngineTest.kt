@@ -138,6 +138,13 @@ class EngineTest {
         assertTrue(e.detail.contains("runs limit"))
     }
 
+    @Test fun gradioContentFilterIsRecognised() {
+        gradio(
+            """data: {"msg":"process_completed","output":{"error":"This request was blocked by our content filter.","title":"Error"},"success":false}""" + "\n\n",
+        )
+        assertEquals(ErrorKind.CENSORED, failure { GradioEngine(EngineId.HF_FLUX, base).run(ImageRequest("x")) {} }.kind)
+    }
+
     @Test fun gradioHiddenErrorAndBrokenStream() {
         gradio("data: {\"msg\":\"process_completed\",\"output\":{\"error\":null},\"success\":false}\n\n")
         assertEquals(ErrorKind.UNAVAILABLE, failure { GradioEngine(EngineId.HF_FLUX, base).run(ImageRequest("x")) {} }.kind)
