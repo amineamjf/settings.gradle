@@ -84,13 +84,13 @@ class LiveEngineTest {
             "reference" -> {
                 val second = attempt(
                     "horde-reference-picture", horde,
-                    ImageRequest("A photo of a yellow banana on a white background", seed = 3),
+                    ImageRequest("A yellow rubber duck toy, product photo, plain white background", seed = 3),
                 ) ?: return
                 File(out, "reference.img").writeBytes(second)
                 attempt(
                     "flux-edit-reference", flux,
                     ImageRequest(
-                        "Place the banana from the second picture on the table next to the mug of the first picture",
+                        "Place the yellow duck from the second picture on the table next to the mug of the first picture",
                         listOf(input, InputImage(second, 512, 512)), AspectRatio.SQUARE, 12,
                     ),
                 )
