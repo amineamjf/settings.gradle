@@ -15,8 +15,8 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
-import org.json.JSONTokener
 import java.io.IOException
+import java.util.UUID
 
 /**
  * Talks to a public Hugging Face Space through the Gradio HTTP API.
@@ -31,13 +31,14 @@ class GradioEngine(
 ) : ImageEngine {
 
     class Parameter(val name: String, val component: String, val hasDefault: Boolean, val default: Any?)
-    class Endpoint(val name: String, val parameters: List<Parameter>)
+    data class Endpoint(val name: String, val parameters: List<Parameter>, val fnIndex: Int = -1)
 
     private fun builder(url: String): Request.Builder {
         val b = Request.Builder().url(url)
         // The token is only ever sent to the Space itself, never to another host.
         if (token.isNotBlank() && url.toHttpUrlOrNull()?.host == baseUrl.toHttpUrlOrNull()?.host) {
             b.header("Authorization", "Bearer ${token.trim()}")
+            b.header("X-HF-Authorization", "Bearer ${token.trim()}")
         }
         return b
     }
@@ -50,18 +51,22 @@ class GradioEngine(
         val files = request.images.take(id.maxImages).mapIndexed { i, image -> upload(image, i) }
         val data = buildData(endpoint, request, files)
 
-        val callUrl = "$baseUrl/gradio_api/call/${endpoint.name}"
+        // The queue protocol is used because it reports the real error message (for example an exhausted
+        // quota); the simpler /call API of these Spaces only answers "null".
+        val session = UUID.randomUUID().toString().replace("-", "").take(12)
+        val join = JSONObject()
+            .put("data", data)
+            .put("fn_index", endpoint.fnIndex)
+            .put("session_hash", session)
+            .put("trigger_id", JSONObject.NULL)
+            .put("event_data", JSONObject.NULL)
         val submit = client.fetch(
-            builder(callUrl)
-                .post(JSONObject().put("data", data).toString().toRequestBody(JSON))
-                .build(),
+            builder("$baseUrl/gradio_api/queue/join").post(join.toString().toRequestBody(JSON)).build(),
         )
-        if (!submit.ok) throw httpError(submit)
-        val eventId = runCatching { JSONObject(submit.text()).getString("event_id") }
-            .getOrElse { throw EngineException(ErrorKind.UNAVAILABLE, "No event id") }
+        if (!submit.ok) throw joinError(submit)
 
         onProgress(Progress.Queued(null, null))
-        val output = listen("$callUrl/$eventId", onProgress)
+        val output = listen("$baseUrl/gradio_api/queue/data?session_hash=$session", onProgress)
         val url = findImageUrl(output, baseUrl)
             ?: throw EngineException(ErrorKind.UNAVAILABLE, "No image in the answer")
 
@@ -73,10 +78,19 @@ class GradioEngine(
     }
 
     private suspend fun discover(): Endpoint {
-        val reply = client.fetch(builder("$baseUrl/gradio_api/info").build())
-        if (!reply.ok) throw httpError(reply, "")
-        return runCatching { pickEndpoint(JSONObject(reply.text())) }.getOrNull()
-            ?: throw EngineException(ErrorKind.UNAVAILABLE, "The Space changed or is not ready")
+        val info = client.fetch(builder("$baseUrl/gradio_api/info").build())
+        if (!info.ok) throw httpError(info, "")
+        val config = client.fetch(builder("$baseUrl/config").build())
+        if (!config.ok) throw httpError(config, "")
+        return runCatching {
+            val endpoint = pickEndpoint(JSONObject(info.text()))!!
+            endpoint.copy(fnIndex = findFnIndex(JSONObject(config.text()), endpoint.name)!!)
+        }.getOrNull() ?: throw EngineException(ErrorKind.UNAVAILABLE, "The Space changed or is not ready")
+    }
+
+    private fun joinError(reply: HttpReply): EngineException {
+        val detail = reply.text().take(300)
+        return if ("quota" in detail.lowercase()) EngineException(ErrorKind.QUOTA, detail) else httpError(reply, detail)
     }
 
     private suspend fun upload(image: InputImage, index: Int): JSONObject {
@@ -115,20 +129,24 @@ class GradioEngine(
                     if (!response.isSuccessful) throw httpError(HttpReply(response.code, ByteArray(0)))
                     val source = response.body?.source()
                         ?: throw EngineException(ErrorKind.UNAVAILABLE, "Empty stream")
-                    var event = ""
                     var result: JSONArray? = null
                     while (result == null) {
                         val line = source.readUtf8Line()
                             ?: throw EngineException(ErrorKind.UNAVAILABLE, "Connection closed before the result")
-                        if (line.startsWith("event:")) {
-                            event = line.removePrefix("event:").trim()
-                        } else if (line.startsWith("data:")) {
-                            val payload = line.removePrefix("data:").trim()
-                            when (event) {
-                                "complete" -> result = JSONArray(payload)
-                                "error" -> throw spaceError(payload)
-                                "generating", "heartbeat" -> onProgress(Progress.Generating)
+                        if (!line.startsWith("data:")) continue
+                        val message = JSONObject(line.removePrefix("data:").trim())
+                        when (message.optString("msg")) {
+                            "estimation" -> onProgress(queued(message))
+                            "process_starts", "process_generating", "progress" -> onProgress(Progress.Generating)
+                            "queue_full" -> throw EngineException(ErrorKind.UNAVAILABLE, "Queue full")
+                            "unexpected_error" -> throw spaceError(message)
+                            "process_completed" -> {
+                                val output = message.optJSONObject("output")
+                                if (!message.optBoolean("success")) throw spaceError(message)
+                                result = output?.optJSONArray("data")
+                                    ?: throw EngineException(ErrorKind.UNAVAILABLE, "Empty result")
                             }
+                            "close_stream" -> throw EngineException(ErrorKind.UNAVAILABLE, "Closed without result")
                         }
                     }
                     result
@@ -210,22 +228,35 @@ class GradioEngine(
             return null
         }
 
-        fun spaceError(payload: String): EngineException {
-            val parsed = runCatching { JSONTokener(payload).nextValue() }.getOrNull()
-            val message = when (parsed) {
-                is JSONObject -> listOf("error", "message", "title")
-                    .mapNotNull { parsed.opt(it) as? String }.joinToString(" · ")
-                is String -> parsed
-                else -> ""
-            }.replace(Regex("<[^>]*>"), "").trim()
-            val lower = message.lowercase()
+        fun queued(message: JSONObject): Progress.Queued {
+            val rank = message.opt("rank") as? Number
+            val eta = message.opt("rank_eta") as? Number
+            return Progress.Queued(rank?.let { it.toInt() + 1 }, eta?.let { Math.round(it.toDouble()).toInt() })
+        }
+
+        fun findFnIndex(config: JSONObject, apiName: String): Int? {
+            val dependencies = config.getJSONArray("dependencies")
+            for (i in 0 until dependencies.length()) {
+                val dependency = dependencies.getJSONObject(i)
+                if (dependency.opt("api_name") == apiName) return dependency.optInt("id", i)
+            }
+            return null
+        }
+
+        fun spaceError(message: JSONObject): EngineException {
+            val output = message.optJSONObject("output")
+            val text = listOfNotNull(
+                (output?.opt("title") ?: message.opt("title")) as? String,
+                (output?.opt("error") ?: message.opt("message")) as? String,
+            ).joinToString(" · ").replace(Regex("<[^>]*>"), "").trim()
+            val lower = text.lowercase()
             val kind = when {
-                "quota" in lower -> ErrorKind.QUOTA
+                "quota" in lower || "runs limit" in lower -> ErrorKind.QUOTA
                 "token" in lower && ("invalid" in lower || "expired" in lower) -> ErrorKind.AUTH
                 "nsfw" in lower || "safety" in lower -> ErrorKind.CENSORED
                 else -> ErrorKind.UNAVAILABLE
             }
-            return EngineException(kind, message.take(300))
+            return EngineException(kind, text.take(300))
         }
     }
 }

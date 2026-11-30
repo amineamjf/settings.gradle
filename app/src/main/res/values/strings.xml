@@ -76,7 +76,7 @@
     <string name="language">Langue</string>
     <string name="language_system">Système</string>
     <string name="hf_title">Hugging Face (principal)</string>
-    <string name="hf_body">Génération et vraie retouche par instructions. Sans compte : environ 2 minutes de GPU par jour, partagées par adresse IP (parfois seulement quelques images, ou aucune). Compte gratuit + jeton « Read » : environ 5 minutes par jour. N\'utilisez pas de compte avec crédits payants.</string>
+    <string name="hf_body">Génération et vraie retouche par instructions. Sans compte : quelques images par jour seulement, quota partagé par adresse IP (parfois aucune). Compte gratuit + jeton « Read » : environ 5 minutes par jour. N\'utilisez pas de compte avec crédits payants.</string>
     <string name="hf_token">Jeton Hugging Face (facultatif)</string>
     <string name="hf_link">Créer un jeton gratuit</string>
     <string name="cf_title">Cloudflare Workers AI (facultatif)</string>
@@ -89,5 +89,5 @@
     <string name="horde_body">Réseau de volontaires, gratuit sans compte mais priorité la plus basse : l\'attente peut être longue. Petites images. Création à partir de texte ; avec une photo, simple redessin et non une vraie retouche.</string>
     <string name="horde_key">Clé AI Horde (facultative)</string>
     <string name="horde_link">Obtenir une clé gratuite</string>
-    <string name="limits_date">Limites vérifiées le 29/11/2026. Les services peuvent les modifier.</string>
+    <string name="limits_date">Limites vérifiées le 30/11/2026. Les services peuvent les modifier.</string>
 </resources>

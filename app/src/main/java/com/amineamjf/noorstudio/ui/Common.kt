@@ -78,7 +78,8 @@ fun SaveShareRow(item: HistoryItem) {
 
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
     fun save() {
-        scope.launch {
+        // Explicitly on the main thread: a Toast cannot be shown from a background thread.
+        scope.launch(Dispatchers.Main) {
             val ok = withContext(Dispatchers.IO) {
                 runCatching { Images.saveToGallery(context.applicationContext, item.file) }.isSuccess
             }

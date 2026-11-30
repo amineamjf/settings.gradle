@@ -72,6 +72,10 @@ class LiveEngineTest {
             listOf(InputImage(base, 512, 512)), AspectRatio.ORIGINAL, 11,
         )
         attempt("flux-edit", GradioEngine(EngineId.HF_FLUX, Spaces.FLUX_URL), edit)
+        attempt("flux-edit-reference", GradioEngine(EngineId.HF_FLUX, Spaces.FLUX_URL), ImageRequest(
+            "Put the object from the second picture next to the object of the first picture",
+            listOf(InputImage(base, 512, 512), InputImage(base, 512, 512)), AspectRatio.SQUARE, 12,
+        ))
         attempt("qwen-edit", GradioEngine(EngineId.HF_QWEN, Spaces.QWEN_URL), edit)
         attempt("horde-restyle", horde, edit)
     }

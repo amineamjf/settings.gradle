@@ -72,8 +72,10 @@ class EngineTest {
                 return when {
                     path.endsWith("/gradio_api/info") -> MockResponse().setBody(INFO)
                     path.endsWith("/upload") -> MockResponse().setBody("""["/tmp/a.jpg"]""")
-                    path.endsWith("/call/infer") -> MockResponse().setBody("""{"event_id":"e1"}""")
-                    path.endsWith("/call/infer/e1") -> MockResponse().setBody(stream)
+                    path.endsWith("/config") ->
+                        MockResponse().setBody("""{"dependencies":[{"id":0,"api_name":"update"},{"id":6,"api_name":"infer"}]}""")
+                    path.endsWith("/queue/join") -> MockResponse().setBody("""{"event_id":"e1"}""")
+                    path.contains("/queue/data?session_hash=") -> MockResponse().setBody(stream)
                     path.endsWith("/out.png") -> image()
                     else -> MockResponse().setResponseCode(404)
                 }
@@ -99,9 +101,15 @@ class EngineTest {
     @Test fun gradioEditUploadsThePictureAndReturnsTheResult() {
         var sent: JSONArray? = null
         var auth: String? = null
-        gradio("event: heartbeat\ndata: null\n\nevent: complete\ndata: [{\"url\":\"$base/out.png\"},5]\n\n") {
-            if (it.path!!.endsWith("/call/infer")) {
-                sent = JSONObject(it.body.clone().readUtf8()).getJSONArray("data")
+        val stream = "data: {\"msg\":\"estimation\",\"rank\":0,\"rank_eta\":6.9}\n\n" +
+            "data: {\"msg\":\"process_starts\"}\n\n" +
+            "data: {\"msg\":\"process_completed\",\"success\":true," +
+            "\"output\":{\"data\":[{\"url\":\"$base/out.png\"},5]}}\n\n"
+        gradio(stream) {
+            if (it.path!!.endsWith("/queue/join")) {
+                val body = JSONObject(it.body.clone().readUtf8())
+                assertEquals(6, body.getInt("fn_index"))
+                sent = body.getJSONArray("data")
                 auth = it.getHeader("Authorization")
             }
         }
@@ -121,16 +129,19 @@ class EngineTest {
     }
 
     @Test fun gradioQuotaIsRecognised() {
-        gradio("event: error\ndata: {\"error\":\"You have exceeded your GPU quota. Try again in 3:00:00\"}\n\n")
+        // Message recorded from the real service on 2026-11-30.
+        gradio(
+            """data: {"msg":"process_completed","output":{"error":"You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota","visible":true,"title":"ZeroGPU quota exceeded"},"success":false,"title":"ZeroGPU quota exceeded"}""" + "\n\n",
+        )
         val e = failure { GradioEngine(EngineId.HF_FLUX, base).run(ImageRequest("x")) {} }
         assertEquals(ErrorKind.QUOTA, e.kind)
-        assertTrue(e.detail.contains("3:00:00"))
+        assertTrue(e.detail.contains("runs limit"))
     }
 
-    @Test fun gradioNullErrorAndBrokenStream() {
-        gradio("event: error\ndata: null\n\n")
+    @Test fun gradioHiddenErrorAndBrokenStream() {
+        gradio("data: {\"msg\":\"process_completed\",\"output\":{\"error\":null},\"success\":false}\n\n")
         assertEquals(ErrorKind.UNAVAILABLE, failure { GradioEngine(EngineId.HF_FLUX, base).run(ImageRequest("x")) {} }.kind)
-        gradio("event: heartbeat\ndata: null\n\n")
+        gradio("data: {\"msg\":\"heartbeat\"}\n\n")
         assertEquals(ErrorKind.UNAVAILABLE, failure { GradioEngine(EngineId.HF_FLUX, base).run(ImageRequest("x")) {} }.kind)
     }
 

@@ -76,7 +76,7 @@
     <string name="language">اللغة</string>
     <string name="language_system">لغة الهاتف</string>
     <string name="hf_title">Hugging Face (المحرك الرئيسي)</string>
-    <string name="hf_body">توليد وتعديل حقيقي بالأوامر. دون حساب: حوالي دقيقتي GPU يومياً مشتركة حسب عنوان IP (قد تكفي لصور قليلة أو لا تكفي). بحساب مجاني ورمز من نوع Read: حوالي 5 دقائق يومياً. لا تستعمل حساباً فيه رصيد مدفوع.</string>
+    <string name="hf_body">توليد وتعديل حقيقي بالأوامر. دون حساب: صور قليلة فقط في اليوم، والحصة مشتركة حسب عنوان IP (وقد لا تتوفر أي صورة). بحساب مجاني ورمز من نوع Read: حوالي 5 دقائق يومياً. لا تستعمل حساباً فيه رصيد مدفوع.</string>
     <string name="hf_token">رمز Hugging Face (اختياري)</string>
     <string name="hf_link">إنشاء رمز مجاني</string>
     <string name="cf_title">Cloudflare Workers AI (اختياري)</string>
@@ -89,5 +89,5 @@
     <string name="horde_body">شبكة متطوعين، مجانية دون حساب لكن بأدنى أولوية فقد يطول الانتظار. صور صغيرة. توليد من النص، ومع صورة: إعادة رسم فقط وليس تعديلاً حقيقياً.</string>
     <string name="horde_key">مفتاح AI Horde (اختياري)</string>
     <string name="horde_link">الحصول على مفتاح مجاني</string>
-    <string name="limits_date">تم التحقق من الحدود يوم 29/11/2026، وقد تغيرها الخدمات لاحقاً.</string>
+    <string name="limits_date">تم التحقق من الحدود يوم 30/11/2026، وقد تغيرها الخدمات لاحقاً.</string>
 </resources>
