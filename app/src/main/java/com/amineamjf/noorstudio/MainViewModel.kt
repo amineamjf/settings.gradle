@@ -116,7 +116,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun create(id: EngineId): ImageEngine = when (id) {
         EngineId.HF_FLUX -> GradioEngine(id, Spaces.FLUX_URL, settings.hfToken, http)
-        EngineId.HF_QWEN -> GradioEngine(id, Spaces.QWEN_URL, settings.hfToken, http)
         EngineId.CLOUDFLARE -> {
             if (!settings.cloudflareReady) {
                 throw EngineException(com.amineamjf.noorstudio.engine.ErrorKind.AUTH, "Cloudflare")

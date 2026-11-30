@@ -88,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [flux, qwen, reference]
+        scenario: [flux, reference-a, reference-b]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

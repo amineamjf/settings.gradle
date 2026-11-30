@@ -50,7 +50,7 @@ class LiveEngineTest {
         assumeTrue(System.getenv("LIVE_TESTS") == "1")
         report.writeText("# Live engine test (anonymous, no keys) ${java.time.Instant.now()}\n")
         val client = defaultHttpClient()
-        listOf("flux" to Spaces.FLUX_URL, "qwen" to Spaces.QWEN_URL).forEach { (name, url) ->
+        listOf("flux" to Spaces.FLUX_URL).forEach { (name, url) ->
             runCatching {
                 val reply = runBlocking { client.fetch(Request.Builder().url("$url/gradio_api/info").build()) }
                 File(out, "$name-info.json").writeBytes(reply.body)
@@ -60,7 +60,6 @@ class LiveEngineTest {
         val prompt = "A photo of a red ceramic mug on a wooden table, daylight, sharp"
         val horde = HordeEngine("", { Base64.getEncoder().encodeToString(it) })
         val flux = GradioEngine(EngineId.HF_FLUX, Spaces.FLUX_URL)
-        val qwen = GradioEngine(EngineId.HF_QWEN, Spaces.QWEN_URL)
         // One scenario per CI machine, because the anonymous quota only allows a few runs per IP address.
         val scenario = System.getenv("LIVE_SCENARIO") ?: "flux"
         if (scenario == "flux") attempt("flux-generate", flux, ImageRequest(prompt, seed = 7))
@@ -80,8 +79,7 @@ class LiveEngineTest {
                 attempt("flux-edit", flux, edit)
                 attempt("horde-restyle", horde, edit)
             }
-            "qwen" -> attempt("qwen-edit", qwen, edit)
-            "reference" -> {
+            "reference-a", "reference-b" -> {
                 val second = attempt(
                     "horde-reference-picture", horde,
                     ImageRequest("A yellow rubber duck toy, product photo, plain white background", seed = 3),

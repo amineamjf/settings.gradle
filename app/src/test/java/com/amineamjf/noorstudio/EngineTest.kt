@@ -223,7 +223,7 @@ class EngineTest {
         assertTrue(EngineId.HORDE !in Router.autoOrder(isEdit = true, cloudflareReady = true))
     }
 
-    @Test fun quotaSkipsOtherHuggingFaceSpaces() {
+    @Test fun quotaFallsBackToCloudflare() {
         val tried = mutableListOf<EngineId>()
         val out = route(true, mapOf(EngineId.HF_FLUX to EngineException(ErrorKind.QUOTA)), tried)
         assertEquals(EngineId.CLOUDFLARE, out.engine)

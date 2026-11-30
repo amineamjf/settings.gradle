@@ -88,7 +88,6 @@ enum class EngineId(
     val maxImages: Int,
 ) {
     HF_FLUX("FLUX.2 Klein 4B · Hugging Face", true, true, false, 3),
-    HF_QWEN("Qwen Image Edit 2511 · Hugging Face", false, true, false, 3),
     CLOUDFLARE("FLUX.2 Klein 4B · Cloudflare", true, true, false, 4),
     HORDE("AI Horde", true, false, true, 1);
 

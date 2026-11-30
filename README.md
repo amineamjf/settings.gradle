@@ -15,7 +15,6 @@ Application Android gratuite pour créer et modifier des images par instructions
 | المحرك | الوظيفة | الحدود |
 |---|---|---|
 | Hugging Face ZeroGPU: FLUX.2 Klein 4B | توليد + تعديل + مراجع | دون حساب: دقيقتا GPU يومياً أو عدد تشغيلات محدود جداً حسب IP. حساب مجاني: 5 دقائق |
-| Hugging Face ZeroGPU: Qwen Image Edit 2511 | تعديل + مراجع | نفس الحصة المشتركة |
 | Cloudflare Workers AI (اختياري، حسابك) | توليد + تعديل + مراجع | 10000 neuron يومياً؛ المدخلات أقل من 512px. استعمل خطة Free فقط |
 | AI Horde | توليد، وإعادة رسم (ليست تعديلاً) | مجاني، أولوية دنيا دون حساب، صور صغيرة |
 
@@ -26,6 +25,11 @@ Application Android gratuite pour créer et modifier des images par instructions
 واجهات Hugging Face عروض عامة يديرها أصحابها وقد تتوقف أو تتغير دون إشعار.
 
 > **ملاحظة:** دون رمز Hugging Face لا تتوفر إلا تشغيلات قليلة جداً (حوالي 2 إلى 3 في الاختبارات). أضف رمزاً مجانياً من نوع Read في الإعدادات.
+
+## حالة الاختبار (30/11/2026)
+- نجح فعلاً: التوليد والتعديل بالأوامر عبر FLUX دون حساب، والتوليد وإعادة الرسم عبر AI Horde.
+- لم يُختبر مع الخدمة الحقيقية: Cloudflare ورمز Hugging Face (يتطلبان حساباً).
+- حُذف محرك Qwen Image Edit لأنه أعاد خطأ من خادم الخدمة في كل المحاولات.
 
 ## ما لا يتوفر
 - جودة وثبات ملامح مطابقان لـ Nano Banana غير مضمونين.
