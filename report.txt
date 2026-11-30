@@ -1,0 +1,77 @@
+upload 200 b'["/tmp/gradio/8a98fd525536bb91134835b09fd3a5fda1137caf4dcd9f4dffdbd4f1c363e1fa/input0.png"]'
+== flux app-format submit 200 b'{"event_id":"d7836f866eea465f89e3cb655284867a"}'
+flux app-format stream 200 3 s event: complete
+data: [{"path": "/tmp/gradio/b8977a662f333c3bad3cf607af4cd5374ff5ffad76e700aad4b28f259ccfe635/image.webp", "url": "https://black-forest-labs-flux-2-klein-4b.hf.space/gradio_api/file=/tmp/gradio/b8977a662f333c3bad3cf607af4cd5374ff5ffad76e700aad4b28f259ccfe635/image.webp", "size": null, "orig_name": "image.webp", "mime_type": null, "is_stream": false, "meta": {"_type": "gradio.FileData"}}, 11]
+
+
+upload 200 b'["/tmp/gradio/8a98fd525536bb91134835b09fd3a5fda1137caf4dcd9f4dffdbd4f1c363e1fa/input0.png"]'
+== flux no-caption submit 200 b'{"event_id":"1c3b195121a44c7d84fa002971e7fef6"}'
+flux no-caption stream 200 3 s event: complete
+data: [{"path": "/tmp/gradio/b8977a662f333c3bad3cf607af4cd5374ff5ffad76e700aad4b28f259ccfe635/image.webp", "url": "https://black-forest-labs-flux-2-klein-4b.hf.space/gradio_api/file=/tmp/gradio/b8977a662f333c3bad3cf607af4cd5374ff5ffad76e700aad4b28f259ccfe635/image.webp", "size": null, "orig_name": "image.webp", "mime_type": null, "is_stream": false, "meta": {"_type": "gradio.FileData"}}, 11]
+
+
+upload 200 b'["/tmp/gradio/8a98fd525536bb91134835b09fd3a5fda1137caf4dcd9f4dffdbd4f1c363e1fa/input0.png"]'
+== flux with-url submit 200 b'{"event_id":"1d3e74f5d068460fa27fee3d80eef517"}'
+flux with-url stream 200 4 s event: complete
+data: [{"path": "/tmp/gradio/b8977a662f333c3bad3cf607af4cd5374ff5ffad76e700aad4b28f259ccfe635/image.webp", "url": "https://black-forest-labs-flux-2-klein-4b.hf.space/gradio_api/file=/tmp/gradio/b8977a662f333c3bad3cf607af4cd5374ff5ffad76e700aad4b28f259ccfe635/image.webp", "size": null, "orig_name": "image.webp", "mime_type": null, "is_stream": false, "meta": {"_type": "gradio.FileData"}}, 11]
+
+
+== flux text-only submit 200 b'{"event_id":"c63892b5bad64342bbde14ae09553eba"}'
+flux text-only stream 200 0 s event: error
+data: null
+
+
+== flux text-only-empty-list submit 200 b'{"event_id":"149a122ec21441f58828139a9487c12e"}'
+flux text-only-empty-list stream 200 0 s event: error
+data: null
+
+
+upload 200 b'["/tmp/gradio/bbbdbb416788ff3857204c26297235edeb045fa4995428a113e4e632b1876fd1/input0.png"]'
+== qwen app-format submit 200 b'{"event_id":"aec0a91391b549dab4dad1584400421c"}'
+qwen app-format stream 200 0 s event: error
+data: null
+
+
+upload 200 b'["/tmp/gradio/bbbdbb416788ff3857204c26297235edeb045fa4995428a113e4e632b1876fd1/input0.png"]'
+== qwen with-url submit 200 b'{"event_id":"2b7a609e39244edc9ef550b4b87b2a0e"}'
+qwen with-url stream 200 0 s event: error
+data: null
+
+
+qwen config {'version': '6.2.0', 'show_error': False, 'protocol': 'sse_v3'}
+flux config {'version': '6.3.0', 'show_error': False, 'protocol': 'sse_v3'}
+== queue flux text fn 6 6 prefix /gradio_api
+join 200 b'{"event_id":"7dbbeefca9e341bc8773c064a1a0d6e8"}'
+data 200 data: {"msg":"estimation","event_id":"7dbbeefca9e341bc8773c064a1a0d6e8","rank":0,"queue_size":1,"rank_eta":6.93012000305251}
+
+data: {"msg":"process_starts","event_id":"7dbbeefca9e341bc8773c064a1a0d6e8","eta":6.93012000305251}
+
+data: {"msg":"process_completed","event_id":"7dbbeefca9e341bc8773c064a1a0d6e8","output":{"error":"You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota - https://huggingface.co/settings/tokens","duration":10,"visible":true,"title":"ZeroGPU quota exceeded"},"success":false,"title":"ZeroGPU quota exceeded"}
+
+data: {"msg":"close_stream","event_id":null}
+
+
+upload 200 b'["/tmp/gradio/8a98fd525536bb91134835b09fd3a5fda1137caf4dcd9f4dffdbd4f1c363e1fa/input0.png"]'
+== queue flux edit fn 6 6 prefix /gradio_api
+join 200 b'{"event_id":"600b9e361eea4ba8838b6c87f2920f9a"}'
+data 200 data: {"msg":"estimation","event_id":"600b9e361eea4ba8838b6c87f2920f9a","rank":0,"queue_size":1,"rank_eta":6.93012000305251}
+
+data: {"msg":"process_starts","event_id":"600b9e361eea4ba8838b6c87f2920f9a","eta":6.93012000305251}
+
+data: {"msg":"process_completed","event_id":"600b9e361eea4ba8838b6c87f2920f9a","output":{"error":"You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota - https://huggingface.co/settings/tokens","duration":10,"visible":true,"title":"ZeroGPU quota exceeded"},"success":false,"title":"ZeroGPU quota exceeded"}
+
+data: {"msg":"close_stream","event_id":null}
+
+
+upload 200 b'["/tmp/gradio/bbbdbb416788ff3857204c26297235edeb045fa4995428a113e4e632b1876fd1/input0.png"]'
+== queue qwen edit fn 0 0 prefix /gradio_api
+join 200 b'{"event_id":"4b7f0b10c9614e6abe187bdf97ca87c5"}'
+data 200 data: {"msg":"estimation","event_id":"4b7f0b10c9614e6abe187bdf97ca87c5","rank":0,"queue_size":1,"rank_eta":null}
+
+data: {"msg":"process_starts","event_id":"4b7f0b10c9614e6abe187bdf97ca87c5","eta":null}
+
+data: {"msg":"process_completed","event_id":"4b7f0b10c9614e6abe187bdf97ca87c5","output":{"error":"You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota - https://huggingface.co/settings/tokens","duration":10,"visible":true,"title":"ZeroGPU quota exceeded"},"success":false,"title":"ZeroGPU quota exceeded"}
+
+data: {"msg":"close_stream","event_id":null}
+
+
