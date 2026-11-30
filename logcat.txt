@@ -1,0 +1,21 @@
+--------- beginning of main
+11-30 13:18:30.426   327   327 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+11-30 13:18:30.434   327   327 I AndroidRuntime: Using default boot image
+11-30 13:18:30.434   327   327 I AndroidRuntime: Leaving lock profiling enabled
+11-30 13:18:42.464   908   908 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+11-30 13:19:51.289  2448  2448 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-30 13:19:51.292  2448  2448 I AndroidRuntime: Using default boot image
+11-30 13:19:51.292  2448  2448 I AndroidRuntime: Leaving lock profiling enabled
+11-30 13:19:51.372  2448  2448 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+11-30 13:19:52.219  2460  2479 I TestRunner: run started: 4 tests
+11-30 13:19:52.220  2460  2479 I TestRunner: started: realGenerationEndToEnd(com.amineamjf.noorstudio.AppTest)
+11-30 13:23:59.826  2460  2479 I NoorE2E : result=27434 error=null
+11-30 13:24:04.113  2460  2479 I TestRunner: finished: realGenerationEndToEnd(com.amineamjf.noorstudio.AppTest)
+11-30 13:24:04.227  2460  2479 I TestRunner: started: pickedPictureIsResizedAndSavedToTheGallery(com.amineamjf.noorstudio.AppTest)
+11-30 13:24:06.130  2460  2479 I TestRunner: finished: pickedPictureIsResizedAndSavedToTheGallery(com.amineamjf.noorstudio.AppTest)
+11-30 13:24:06.137  2460  2479 I TestRunner: started: offlineShowsANetworkError(com.amineamjf.noorstudio.AppTest)
+11-30 13:24:22.945  2460  2479 I TestRunner: finished: offlineShowsANetworkError(com.amineamjf.noorstudio.AppTest)
+11-30 13:24:22.971  2460  2479 I TestRunner: started: screensInBothLanguages(com.amineamjf.noorstudio.AppTest)
+11-30 13:24:37.971  2460  2479 I TestRunner: finished: screensInBothLanguages(com.amineamjf.noorstudio.AppTest)
+11-30 13:24:37.983  2460  2479 I TestRunner: run finished: 4 tests, 0 failed, 0 ignored
+11-30 13:24:38.131  2448  2448 I AndroidRuntime: VM exiting with result code 0.
