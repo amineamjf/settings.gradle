@@ -13,7 +13,7 @@ def http(url, data=None, headers={}):
         return e.code, e.read()
 def upload(base, img):
     b = uuid.uuid4().hex
-    body = (f'--{b}\r\nContent-Disposition: form-data; name="files"; filename="input0.jpg"\r\nContent-Type: image/jpeg\r\n\r\n').encode() + img + f"\r\n--{b}--\r\n".encode()
+    body = (f'--{b}\r\nContent-Disposition: form-data; name="files"; filename="input0.png"\r\nContent-Type: image/png\r\n\r\n').encode() + img + f"\r\n--{b}--\r\n".encode()
     c, r = http(base + "/gradio_api/upload", body, {"Content-Type": "multipart/form-data; boundary=" + b})
     say("upload", c, r[:200]); return json.loads(r)[0]
 def call(name, base, data):
@@ -23,12 +23,16 @@ def call(name, base, data):
     if c != 200: return
     c, r = http(base + "/gradio_api/call/infer/" + json.loads(r)["event_id"])
     say(name, "stream", c, round(time.time() - t), "s", r[-1200:].decode(errors="replace"))
-# A real JPEG made with ImageMagick on the runner
-os.system("convert -size 512x512 gradient:orange-blue -fill red -draw 'circle 256,256 256,380' -quality 92 probe/in.jpg")
-img = open("probe/in.jpg", "rb").read()
+import zlib, struct
+def png(n=512):
+    rows = b"".join(b"\x00" + b"".join(bytes((220,30,30) if (x-256)**2+(y-256)**2 < 124**2 else (240,170,60)) for x in range(n)) for y in range(n))
+    def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+img = png()
+open("probe/in.png", "wb").write(img)
 def fd(base, **extra):
     p = upload(base, img)
-    return dict({"path": p, "orig_name": "input0.jpg", "mime_type": "image/jpeg", "meta": {"_type": "gradio.FileData"}}, **extra), p
+    return dict({"path": p, "orig_name": "input0.png", "mime_type": "image/png", "meta": {"_type": "gradio.FileData"}}, **extra), p
 prompt = "Change the red circle to green, keep everything else"
 def flux(images): return [prompt, images, "Distilled (4 steps)", 11, False, 1024, 1024, 4, 1.0, False]
 def qwen(images): return [images, prompt, 11, False, 1.0, 4, 1024, 1024, False, ]
