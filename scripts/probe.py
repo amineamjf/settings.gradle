@@ -45,3 +45,17 @@ f, p = fd(QWEN); call("qwen app-format", QWEN, qwen([{"image": f, "caption": Non
 f, p = fd(QWEN); f["url"] = QWEN + "/gradio_api/file=" + p; call("qwen with-url", QWEN, qwen([{"image": f, "caption": None}]))
 c, r = http(QWEN + "/config"); j = json.loads(r); say("qwen config", {k: j.get(k) for k in ("version", "show_error", "protocol")})
 c, r = http(FLUX + "/config"); j = json.loads(r); say("flux config", {k: j.get(k) for k in ("version", "show_error", "protocol")})
+
+def queue(name, base, data):
+    c, r = http(base + "/config"); cfg = json.loads(r)
+    idx, dep = next((i, d) for i, d in enumerate(cfg["dependencies"]) if d.get("api_name") == "infer")
+    session = uuid.uuid4().hex[:11]
+    body = {"data": data, "fn_index": dep.get("id", idx), "session_hash": session, "trigger_id": None, "event_data": None}
+    say("== queue", name, "fn", idx, dep.get("id"), "prefix", cfg.get("api_prefix"))
+    c, r = http(base + "/gradio_api/queue/join", json.dumps(body).encode(), {"Content-Type": "application/json"})
+    say("join", c, r[:300])
+    c, r = http(base + "/gradio_api/queue/data?session_hash=" + session)
+    say("data", c, r[-1500:].decode(errors="replace"))
+queue("flux text", FLUX, flux(None))
+f, p = fd(FLUX); queue("flux edit", FLUX, flux([{"image": f, "caption": None}]))
+f, p = fd(QWEN); queue("qwen edit", QWEN, qwen([{"image": f, "caption": None}]))
