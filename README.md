@@ -25,6 +25,8 @@ Application Android gratuite pour créer et modifier des images par instructions
 
 واجهات Hugging Face عروض عامة يديرها أصحابها وقد تتوقف أو تتغير دون إشعار.
 
+> **ملاحظة:** دون رمز Hugging Face لا تتوفر إلا تشغيلات قليلة جداً (حوالي 2 إلى 3 في الاختبارات). أضف رمزاً مجانياً من نوع Read في الإعدادات.
+
 ## ما لا يتوفر
 - جودة وثبات ملامح مطابقان لـ Nano Banana غير مضمونين.
 - لا يوجد تحديد منطقة بالفرشاة (inpainting بقناع).
@@ -38,4 +40,4 @@ Application Android gratuite pour créer et modifier des images par instructions
 
 ## البناء
 GitHub Actions: اختبارات، lint، APK، اختبار المحركات الحقيقية، واختبار على محاكي.
-النتائج في الفروع `ci-report-build` و`ci-report-live` و`ci-report-emulator`.
+النتائج في الفروع `ci-report-build` و`ci-report-live-*` و`ci-report-emulator`.

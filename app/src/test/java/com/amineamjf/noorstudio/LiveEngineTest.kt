@@ -58,25 +58,43 @@ class LiveEngineTest {
             }.onFailure { log("- $name info: ${it.message}") }
         }
         val prompt = "A photo of a red ceramic mug on a wooden table, daylight, sharp"
-        val flux = attempt("flux-generate", GradioEngine(EngineId.HF_FLUX, Spaces.FLUX_URL), ImageRequest(prompt, seed = 7))
         val horde = HordeEngine("", { Base64.getEncoder().encodeToString(it) })
-        val base = flux ?: attempt("horde-generate", horde, ImageRequest(prompt, seed = 7))
-        if (flux != null) attempt("horde-generate", horde, ImageRequest(prompt, seed = 7))
-        if (base == null) {
+        val flux = GradioEngine(EngineId.HF_FLUX, Spaces.FLUX_URL)
+        val qwen = GradioEngine(EngineId.HF_QWEN, Spaces.QWEN_URL)
+        // One scenario per CI machine, because the anonymous quota only allows a few runs per IP address.
+        val scenario = System.getenv("LIVE_SCENARIO") ?: "flux"
+        if (scenario == "flux") attempt("flux-generate", flux, ImageRequest(prompt, seed = 7))
+        // The base picture comes from AI Horde so that it does not use any Hugging Face quota.
+        val base = attempt("horde-generate", horde, ImageRequest(prompt, seed = 7)) ?: run {
             log("- editing not tested: no base picture")
             return
         }
         File(out, "base.img").writeBytes(base)
+        val input = InputImage(base, 512, 512)
         val edit = ImageRequest(
             "Change the mug color to bright blue and keep everything else exactly the same",
-            listOf(InputImage(base, 512, 512)), AspectRatio.ORIGINAL, 11,
+            listOf(input), AspectRatio.ORIGINAL, 11,
         )
-        attempt("flux-edit", GradioEngine(EngineId.HF_FLUX, Spaces.FLUX_URL), edit)
-        attempt("flux-edit-reference", GradioEngine(EngineId.HF_FLUX, Spaces.FLUX_URL), ImageRequest(
-            "Put the object from the second picture next to the object of the first picture",
-            listOf(InputImage(base, 512, 512), InputImage(base, 512, 512)), AspectRatio.SQUARE, 12,
-        ))
-        attempt("qwen-edit", GradioEngine(EngineId.HF_QWEN, Spaces.QWEN_URL), edit)
-        attempt("horde-restyle", horde, edit)
+        when (scenario) {
+            "flux" -> {
+                attempt("flux-edit", flux, edit)
+                attempt("horde-restyle", horde, edit)
+            }
+            "qwen" -> attempt("qwen-edit", qwen, edit)
+            "reference" -> {
+                val second = attempt(
+                    "horde-reference-picture", horde,
+                    ImageRequest("A photo of a yellow banana on a white background", seed = 3),
+                ) ?: return
+                File(out, "reference.img").writeBytes(second)
+                attempt(
+                    "flux-edit-reference", flux,
+                    ImageRequest(
+                        "Place the banana from the second picture on the table next to the mug of the first picture",
+                        listOf(input, InputImage(second, 512, 512)), AspectRatio.SQUARE, 12,
+                    ),
+                )
+            }
+        }
     }
 }
